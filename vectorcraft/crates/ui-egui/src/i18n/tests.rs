@@ -54,6 +54,7 @@ fn untranslated_report_checks_the_features_a_paste_drops() {
 }
 
 #[test]
+#[cfg(feature = "cad")]
 fn counted_import_warnings_translate_the_forms_the_importers_report() {
     let cases = [
         (b"IN;SP1;PD1016,0;PU;ZZ;".as_slice(), "1 instruction", "1 instruction", "ignorée"),
@@ -1209,6 +1210,15 @@ fn dump_source_strings() {
     }
 }
 
+#[cfg(feature = "cad")]
+fn cad_units_names() -> &'static [&'static str] {
+    vectorcraft_cad::import::UNITS_NAMES
+}
+#[cfg(not(feature = "cad"))]
+fn cad_units_names() -> &'static [&'static str] {
+    &[]
+}
+
 /// Names the menus and captions look up at run time: document units, DXF drawing units, grid sizes,
 /// grid color choices and built-in flattener presets.
 fn runtime_choice_names() -> std::collections::BTreeSet<&'static str> {
@@ -1217,7 +1227,7 @@ fn runtime_choice_names() -> std::collections::BTreeSet<&'static str> {
     vectorcraft_doc::Unit::ALL
         .iter()
         .map(|u| u.label())
-        .chain(vectorcraft_cad::import::UNITS_NAMES)
+        .chain(cad_units_names())
         .chain(vectorcraft_doc::GridSize::ALL.iter().map(|g| g.label()))
         .chain(vectorcraft_doc::setup::GRID_COLOR_PRESETS.iter().map(|(name, _)| *name))
         .chain(["Custom"])

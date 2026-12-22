@@ -516,7 +516,7 @@ pub(super) fn art_page(cmd: &str, doc: &Document, p: &Value, left_out: impl Fn(&
 /// when there is none, which such an export refuses.
 pub fn export_art_bounds(doc: &Document, format: &str) -> Option<Rect> {
     let doc = &*doc.without_edit_modes();
-    bounds_without(doc, &|n| format == "hpgl" && vectorcraft_cad::hpgl::write::plots_nothing(doc, n))
+    bounds_without(doc, &|n| format == "hpgl" && super::hpgl::plots_nothing(doc, n))
 }
 
 /// The bounds of the visible art of `doc` with the objects that `left_out` picks hidden
@@ -1274,7 +1274,7 @@ fn encode_files(doc: &Document, f: &Format, p: &Value, base: LinkBase<'_>) -> Re
     {
         return Ok(enc);
     }
-    let left_out = |n: &Node| f.id == "hpgl" && vectorcraft_cad::hpgl::write::plots_nothing(doc, n);
+    let left_out = |n: &Node| f.id == "hpgl" && super::hpgl::plots_nothing(doc, n);
     if use_artboards == Some(false)
         && let Some((art, q)) = art_page(C, doc, p, left_out)?
     {
@@ -1293,9 +1293,9 @@ fn encode_files(doc: &Document, f: &Format, p: &Value, base: LinkBase<'_>) -> Re
         "dxf" | "dwg" => return super::dxf::encode(doc, p, use_artboards, f.id == "dwg"),
         // EPS reads its own `useArtboards` (the art's bounds unless asked).
         "eps" => return super::eps::encode(doc, p),
-        "emf" => return super::metafile::encode(doc, p, use_artboards, vectorcraft_metafile::Kind::Emf),
-        "wmf" => return super::metafile::encode(doc, p, use_artboards, vectorcraft_metafile::Kind::Wmf),
-        "pict" => return super::metafile::encode(doc, p, use_artboards, vectorcraft_metafile::Kind::Pict),
+        "emf" => return super::metafile::encode_emf(doc, p, use_artboards),
+        "wmf" => return super::metafile::encode_wmf(doc, p, use_artboards),
+        "pict" => return super::metafile::encode_pict(doc, p, use_artboards),
         "hpgl" => return super::hpgl::encode(doc, p, use_artboards),
         "cmx" => return super::cmx::encode(doc, f, p, use_artboards),
         "ai" => return super::save::encode_ai(C, f, doc, p),

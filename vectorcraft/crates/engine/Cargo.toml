@@ -9,7 +9,13 @@ description = "VectorCraft engine: sessions, history, selection, the command reg
 workspace = true
 
 [features]
-default = ["bundled-fonts", "heif", "craft-objects", "material-archives"]
+default = ["bundled-fonts", "heif", "craft-objects", "material-archives", "affinity", "metafile", "cad"]
+# Affinity Designer/Photo/Publisher document import (cmd/fileio/affinity.rs).
+affinity = ["dep:vectorcraft-affinity"]
+# CMX, WMF/EMF and PICT metafile import (cmd/fileio/metafile.rs, cmx.rs).
+metafile = ["dep:vectorcraft-metafile"]
+# DXF, DWG and HP-GL import/export (cmd/fileio/dxf.rs, dxfimport.rs, hpgl.rs).
+cad = ["dep:vectorcraft-cad"]
 # The fonts vectorcraft-text bundles (see its `bundled-fonts`). Embedders that supply every font at
 # run time (`vectorcraft_text::FontDb::add_font`) build with `default-features = false`.
 bundled-fonts = ["vectorcraft-text/bundled-fonts"]
@@ -68,12 +74,12 @@ vectorcraft-trace = { workspace = true }
 vectorcraft-svg = { workspace = true }
 vectorcraft-format = { workspace = true }
 vectorcraft-pdf = { workspace = true }
-vectorcraft-cad = { workspace = true }
+vectorcraft-cad = { workspace = true, optional = true }
 vectorcraft-cut = { workspace = true }
 vectorcraft-eps = { workspace = true }
-vectorcraft-metafile = { workspace = true }
+vectorcraft-metafile = { workspace = true, optional = true }
 vectorcraft-plugins = { workspace = true }
-vectorcraft-affinity = { workspace = true }
+vectorcraft-affinity = { workspace = true, optional = true }
 vectorcraft-freehand = { workspace = true }
 craft-cdr = { workspace = true }
 # `.pcraft` documents opened and placed as images (cmd/fileio/pcraftread.rs).

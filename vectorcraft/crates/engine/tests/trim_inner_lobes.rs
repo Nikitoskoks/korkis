@@ -69,12 +69,14 @@ fn svg_text(s: &mut Session) -> String {
     svg["text"].as_str().unwrap().to_string()
 }
 
+#[cfg(feature = "metafile")]
 fn emf_bytes(s: &Session) -> Vec<u8> {
     let doc = &s.doc().unwrap().doc;
     vectorcraft_metafile::export(doc, Rect::new(0.0, 0.0, 400.0, 300.0), vectorcraft_metafile::Kind::Emf).unwrap().bytes
 }
 
 /// How many pens (EMR_EXTCREATEPEN records) the EMF of the document creates.
+#[cfg(feature = "metafile")]
 fn emf_pens(b: &[u8]) -> usize {
     let (mut at, mut pens) = (0, 0);
     while at + 8 <= b.len() {
@@ -109,6 +111,7 @@ fn strokepath_fills_lobe() -> bool {
 }
 
 #[test]
+#[cfg(feature = "metafile")]
 fn the_preference_shapes_every_stroke_outline_and_redraws_the_canvas() {
     let _off = Off;
     let mut s = Session::new();

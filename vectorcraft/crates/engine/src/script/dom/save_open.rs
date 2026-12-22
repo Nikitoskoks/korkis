@@ -757,7 +757,7 @@ fn autocad_map(name: &str, d: &Data, p: &mut Map<String, Value>) -> std::result:
             if !(0.0001..=1000.0).contains(&n) {
                 return Err(HostError::Range(format!("{what} must be at least 0.0001 and at most 1000")));
             }
-            p.insert("scale".into(), json!((n / 100.0).max(*vectorcraft_cad::SCALE_RANGE.start())));
+            p.insert("scale".into(), json!((n / 100.0).max(crate::cmd::fileio::dxf_scale_range_start())));
         }
         "version" => {
             let version = match pick("AutoCADCompatibility")? {

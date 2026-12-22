@@ -586,6 +586,7 @@ fn a_file_with_the_resolution_out_of_range_opens_with_it_in_range() {
 }
 
 #[test]
+#[cfg(feature = "metafile")]
 fn a_gradient_exports_at_the_resolution_the_file_opens_with() {
     for saved in [0.0, -5.0] {
         let mut s = session();

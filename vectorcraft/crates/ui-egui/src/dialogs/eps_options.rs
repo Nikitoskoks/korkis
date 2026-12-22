@@ -25,7 +25,7 @@ use serde_json::{Map, Value, json};
 use vectorcraft_engine::cmd::{FlattenOptions, FlattenerPreset, fileio};
 use vectorcraft_eps::{Level, Overprint, Preview};
 
-use super::dxf_options::{check_param, choice_param};
+use super::form::{check_param, choice_param};
 use super::export_host::{self, After, Export, Open};
 use super::{flatten, form};
 use crate::{VectorcraftApp, io};

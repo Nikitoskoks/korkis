@@ -220,12 +220,13 @@ pub(crate) struct Reselect {
 }
 
 /// Drawing and reference conversions kept until a pending Place read finishes.
+#[cfg(feature = "cad")]
 pub(crate) struct ConversionHolds {
     pub(crate) _drawing: Option<vectorcraft_cad::dwg::Held>,
     pub(crate) _references: Vec<vectorcraft_cad::dwg::Held>,
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "cad"))]
 impl Pending {
     /// Does this entry keep a DWG drawing's conversion?
     pub(crate) fn holds_conversion(&self) -> bool {

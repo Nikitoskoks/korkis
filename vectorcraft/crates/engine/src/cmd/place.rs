@@ -244,7 +244,7 @@ pub fn hpgl_cursor_click_at_full_size(p: &mut Value) {
 /// file is none of these.
 fn text_story(name: &str, bytes: &[u8], p: &Value, cmd: &str) -> Result<Option<(text::Story, &'static Format, Vec<String>)>> {
     // An Affinity file is recognised by its signature, whatever its name says.
-    if fileio::TEXT_EXTS.contains(&fileio::extension(name).as_str()) && !vectorcraft_affinity::is_affinity(bytes) {
+    if fileio::TEXT_EXTS.contains(&fileio::extension(name).as_str()) && !fileio::is_affinity(bytes) {
         let text = text::import(bytes, text::TextOptions::parse(p, cmd)?, cmd)?;
         return Ok(Some((text::Story::plain(text), &text::FORMAT, vec![])));
     }
@@ -274,7 +274,7 @@ pub fn opens_as_text(name: &str, bytes: &[u8]) -> bool {
         && bytes.get(5).is_some_and(u8::is_ascii_digit)
         && bytes.get(6) == Some(&b'.')
         && bytes.get(7).is_some_and(u8::is_ascii_digit);
-    fileio::TEXT_DOCUMENT_EXTS.contains(&fileio::extension(name).as_str()) && !pdf && !vectorcraft_affinity::is_affinity(bytes)
+    fileio::TEXT_DOCUMENT_EXTS.contains(&fileio::extension(name).as_str()) && !pdf && !fileio::is_affinity(bytes)
 }
 
 /// The size of the document File › Open makes of a text, RTF or Word file: a letter page.
@@ -495,8 +495,8 @@ fn load_into(
             Some(m) => Some(m),
             None => hpgl_placed(p, board, cmd)?,
         };
-        let i = vectorcraft_cad::hpgl::import_to_place_with_limit(&src.bytes, placed, limit).map_err(|e| bad(cmd, e))?;
-        (i.document, i.warnings, format)
+        let (document, warnings) = fileio::hpgl::import_to_place_with_limit(&src.bytes, placed, limit).map_err(|e| bad(cmd, e))?;
+        (document, warnings, format)
     } else {
         // Of the open options, only a DXF or DWG drawing's apply (the colour mode stays the file's).
         // Its path finds the files it links to (a DXF drawing's external references, an SVG's images).

@@ -241,7 +241,7 @@ mod tests_raster_supplied_options;
 
 #[cfg(test)]
 mod tests_custom_rows;
-#[cfg(test)]
+#[cfg(all(test, feature = "cad"))]
 mod tests_dxf;
 #[cfg(test)]
 mod tests_screen_assets;
@@ -253,10 +253,10 @@ mod tests_screens_extended;
 #[cfg(test)]
 mod tests_eps;
 
-#[cfg(test)]
+#[cfg(all(test, feature = "metafile"))]
 mod tests_metafile;
 
-#[cfg(test)]
+#[cfg(all(test, feature = "cad"))]
 mod tests_hpgl;
 
 #[cfg(test)]

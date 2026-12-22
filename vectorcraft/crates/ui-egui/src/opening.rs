@@ -75,7 +75,10 @@ pub(crate) type Then = Box<dyn FnOnce(&mut VectorcraftApp) + Send>;
 
 /// What converting a DWG drawing hands back: its bytes, and its layouts and units with the
 /// conversion kept for its dialog's reads, or why it can't be read.
+#[cfg(feature = "cad")]
 pub(crate) type Conversion = (Vec<u8>, Result<(vectorcraft_cad::DxfInfo, vectorcraft_cad::dwg::Held), String>);
+#[cfg(not(feature = "cad"))]
+pub(crate) type Conversion = (Vec<u8>, Result<((), ()), String>);
 
 /// A DWG drawing being converted to DXF off the UI thread before its import options open
 /// ([`convert_drawing`]).
@@ -340,6 +343,7 @@ pub(crate) fn finish_answered(app: &mut VectorcraftApp, path: &str, file: ReadFi
 /// ([`poll`], [`crate::dialogs::dxf_import::converted`]), to place it with the `file.place` params
 /// `place` in the document active now, where new art goes now and, with `replace`, in place of the
 /// object selected now, or else to open it.
+#[cfg(feature = "cad")]
 pub(crate) fn convert_drawing(app: &mut VectorcraftApp, name: &str, bytes: Vec<u8>, path: Option<String>, place: Option<Value>) {
     let replace = place.as_ref().is_some_and(|p| p.get("replace").and_then(Value::as_bool) == Some(true));
     let placed_in = match place {
@@ -486,7 +490,10 @@ pub fn poll(app: &mut VectorcraftApp) {
                 continue;
             }
         }
+        #[cfg(feature = "cad")]
         c.scope.run(|| crate::dialogs::dxf_import::converted(app, &c.name, r, c.path, c.place.as_ref(), c.placed_in));
+        #[cfg(not(feature = "cad"))]
+        let _ = r;
         if !may_switch(app) {
             return;
         }

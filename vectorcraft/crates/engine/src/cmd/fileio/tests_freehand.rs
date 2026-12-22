@@ -135,12 +135,13 @@ fn freehand_is_readable_and_not_writable() {
 }
 
 #[test]
+#[cfg(feature = "metafile")]
 fn incomplete_freehand_tails_stop_at_the_probe_even_with_a_pict_frame() {
     use std::io::Cursor;
     let frame = [0, 0, 0, 0, 0, 0, 0, 100, 0, 100, 0x11, 1, 0xff];
     let bare = vectorcraft_freehand::synth::with_pict_header(&frame).unwrap();
     let offset = u32::from_be_bytes(bare[8..12].try_into().unwrap()) as usize;
-    assert!(vectorcraft_metafile::is_pict(&bare));
+    assert!(is_pict(&bare));
     // Include every possible cut in the dictionary, type count and type IDs.
     for cut in 512 + frame.len()..bare.len() {
         let mut input = Cursor::new(&bare);
@@ -213,6 +214,7 @@ fn svg_product_names_do_not_select_the_freehand_reader() {
 }
 
 #[test]
+#[cfg(feature = "metafile")]
 fn pict_frames_survive_freehand_signatures_in_application_data_or_frame_coordinates() {
     let signatures: &[&[u8]] = &[
         b"acf3",
@@ -246,12 +248,13 @@ fn pict_frames_survive_freehand_signatures_in_application_data_or_frame_coordina
         // A bare frame's size and top coordinate can themselves spell AGD6.
         frame[..4].copy_from_slice(b"AGD6");
         frame[6..8].copy_from_slice(&18000i16.to_be_bytes());
-        assert!(vectorcraft_metafile::is_pict(&frame));
+        assert!(is_pict(&frame));
         assert_eq!(detect("bare.fh11", &frame).unwrap().id, "pict");
     }
 }
 
 #[test]
+#[cfg(feature = "metafile")]
 fn freehand_data_does_not_select_the_positional_pict_reader() {
     for version in [vec![0x11, 0x01], vec![0, 0x11, 2, 0xff, 0x0c, 0]] {
         let mut picture = vec![0, 0, 0, 0, 0, 0, 0, 100, 0, 100];
@@ -259,7 +262,7 @@ fn freehand_data_does_not_select_the_positional_pict_reader() {
         for offset in [0, 512] {
             let mut pict = vec![0; offset];
             pict.extend(&picture);
-            assert!(vectorcraft_metafile::is_pict(&pict));
+            assert!(is_pict(&pict));
             assert!(!vectorcraft_freehand::is_freehand(&pict));
             assert_eq!(super::detect("picture.bin", &pict).unwrap().id, "pict");
         }
@@ -280,7 +283,7 @@ fn freehand_data_does_not_select_the_positional_pict_reader() {
             let mut extended = picture.clone();
             extended.resize(picture.len() + padding, 0);
             let freehand = vectorcraft_freehand::synth::with_pict_header(&extended).expect("picture fits Data record");
-            assert!(vectorcraft_metafile::is_pict(&freehand), "fixture exercises the ambiguous probe");
+            assert!(is_pict(&freehand), "fixture exercises the ambiguous probe");
             assert!(vectorcraft_freehand::read(&freehand, vectorcraft_freehand::Limits::default()).is_ok());
             assert_eq!(super::detect("drawing.bin", &freehand).unwrap().id, "freehand");
         }

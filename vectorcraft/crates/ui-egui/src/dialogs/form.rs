@@ -94,6 +94,18 @@ fn choices(kind: &str, key: &str) -> Vec<(&'static str, &'static str)> {
 }
 
 /// A row's label from its text: the parameter rows draw the colon themselves.
+/// A choice row over `rows` (id, label). Shared by several export dialogs (DXF, EPS, Cut, HP-GL),
+/// so it stays here rather than in any one of them.
+pub(crate) fn choice_param(key: &str, label: &'static str, rows: impl IntoIterator<Item = (&'static str, &'static str)>) -> Param {
+    let options = rows.into_iter().map(|(id, name)| (id.to_string(), tl!(name).into())).collect();
+    Param::new(key, label, ParamKind::choice(options, None))
+}
+
+/// A check box row. Shared the same way as [`choice_param`].
+pub(crate) fn check_param(key: &str, label: &'static str) -> Param {
+    Param::new(key, label, ParamKind::bool(false))
+}
+
 pub(super) fn label(text: &str) -> Label {
     Label::from(text.trim_end_matches([':', '：', ' ', '\u{a0}']).to_owned())
 }

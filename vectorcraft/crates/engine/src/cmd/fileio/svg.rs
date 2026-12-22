@@ -403,6 +403,7 @@ fn tiny_reports_fallbacks_in_rasterized_child_masks() {
 }
 
 #[test]
+#[cfg(feature = "metafile")]
 fn svg_and_emf_report_baked_fallback_only_when_its_raster_padding_is_written() {
     use craft_geom::{Rect, shapes};
     use serde_json::json;
@@ -420,7 +421,7 @@ fn svg_and_emf_report_baked_fallback_only_when_its_raster_padding_is_written() {
         art.extras_mut().baked_stroke_lobes = baked_fallback;
         art.appearance.effects.push(Effect { id: "blur.radial".into(), params: json!({"amount": 4, "quality": "draft"}), visible: true });
         doc.insert(Some(doc.layers[0].id), 0, art).unwrap();
-        let emf = with_trim_inner_lobes(true, || super::metafile::encode(&doc, &json!({}), None, vectorcraft_metafile::Kind::Emf)).unwrap();
+        let emf = with_trim_inner_lobes(true, || super::metafile::encode_emf(&doc, &json!({}), None)).unwrap();
         assert_eq!(emf.warnings.iter().filter(|w| *w == STROKE_OUTLINE_LOBES).count(), usize::from(baked_fallback && writes_image), "EMF, x={x}");
         for profile in ["svg11", "tiny12"] {
             let out = with_trim_inner_lobes(true, || encode(&doc, &json!({"artboard": 0, "profile": profile}), false, LinkBase::default())).unwrap();
@@ -599,6 +600,7 @@ fn svg_prepares_padding_sources_together_before_one_at_a_time() {
 }
 
 #[test]
+#[cfg(feature = "metafile")]
 fn svg_and_emf_report_baked_fallbacks_in_rasterized_compound_members() {
     use craft_geom::{FillRule, Rect, shapes};
     use serde_json::json;
@@ -627,7 +629,7 @@ fn svg_and_emf_report_baked_fallbacks_in_rasterized_compound_members() {
         doc.insert(Some(doc.layers[0].id), 0, art).unwrap();
         with_trim_inner_lobes(true, || {
             let svg = encode(&doc, &json!({"artboard": 0}), false, LinkBase::default()).unwrap();
-            let emf = super::metafile::encode(&doc, &json!({}), None, vectorcraft_metafile::Kind::Emf).unwrap();
+            let emf = super::metafile::encode_emf(&doc, &json!({}), None).unwrap();
             assert!(std::str::from_utf8(&svg.files[0].1).unwrap().contains("<image"));
             for warnings in [svg.warnings, emf.warnings] {
                 assert_eq!(warnings.iter().filter(|w| *w == STROKE_OUTLINE_LOBES).count(), usize::from(!empty), "clip={as_clip}, empty={empty}");

@@ -859,9 +859,9 @@ pub fn read_extensions(f: &Format) -> &'static [&'static str] {
 /// The built-in readable format of extension `ext` (any case, leading dot allowed): [`format`]'s
 /// when it reads, else the one [`READ_ALIASES`] gives it (`.dib` is BMP). Importer plug-ins are
 /// not looked at ([`importer_formats`]).
-/// DWG drawings are readable only in a build with a DWG decoder ([`vectorcraft_cad::dwg::DECODES`]).
+/// DWG drawings are readable only in a build with a DWG decoder ([`super::dwg_decodes()`]).
 pub fn readable_format(ext: &str) -> Option<&'static Format> {
-    readable_format_in(ext, vectorcraft_cad::dwg::DECODES)
+    readable_format_in(ext, super::dwg_decodes())
 }
 
 /// The built-in format a file of extension `ext` is taken for ([`super::load::detect`]): [`readable_format`]'s,
@@ -880,7 +880,7 @@ fn readable_format_in(ext: &str, dwg: bool) -> Option<&'static Format> {
 
 /// Whether format `f` reads in this build: DWG drawings only where a DWG decoder is built in.
 pub(crate) fn reads(f: &Format) -> bool {
-    reads_in(f, vectorcraft_cad::dwg::DECODES)
+    reads_in(f, super::dwg_decodes())
 }
 
 /// Whether format `f` reads in a build that decodes DWG drawings when `dwg`.
@@ -894,16 +894,16 @@ fn listed_in(exts: &[&'static str], dwg: bool) -> Vec<&'static str> {
 }
 
 /// The extensions File › Open reads as a document in this build: [`OPEN_EXTS`], less `.dwg`, `.dws` and `.dwt` where
-/// no DWG decoder is built in ([`vectorcraft_cad::dwg::DECODES`]).
+/// no DWG decoder is built in ([`super::dwg_decodes()`]).
 pub fn open_exts() -> &'static [&'static str] {
-    static EXTS: std::sync::LazyLock<Vec<&'static str>> = std::sync::LazyLock::new(|| listed_in(OPEN_EXTS, vectorcraft_cad::dwg::DECODES));
+    static EXTS: std::sync::LazyLock<Vec<&'static str>> = std::sync::LazyLock::new(|| listed_in(OPEN_EXTS, super::dwg_decodes()));
     &EXTS
 }
 
 /// The extensions File › Place reads in this build: [`PLACE_EXTS`], less `.dwg` where no DWG
-/// decoder is built in ([`vectorcraft_cad::dwg::DECODES`]).
+/// decoder is built in ([`super::dwg_decodes()`]).
 pub fn place_exts() -> &'static [&'static str] {
-    static EXTS: std::sync::LazyLock<Vec<&'static str>> = std::sync::LazyLock::new(|| listed_in(PLACE_EXTS, vectorcraft_cad::dwg::DECODES));
+    static EXTS: std::sync::LazyLock<Vec<&'static str>> = std::sync::LazyLock::new(|| listed_in(PLACE_EXTS, super::dwg_decodes()));
     &EXTS
 }
 
@@ -914,7 +914,7 @@ pub fn readable_format_for_name(name: &str) -> Option<&'static Format> {
 
 /// One dialog filter per readable format.
 fn format_filters() -> impl Iterator<Item = (&'static str, &'static [&'static str])> {
-    format_filters_in(vectorcraft_cad::dwg::DECODES)
+    format_filters_in(super::dwg_decodes())
 }
 
 /// [`format_filters`] in a build that decodes DWG drawings when `dwg`.
@@ -1306,7 +1306,7 @@ pub(super) fn formats(_: &mut Session, _: &Value) -> Result<Value> {
     }))
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "cad"))]
 mod dwg_listing_tests {
     use super::*;
 
@@ -1327,7 +1327,7 @@ mod dwg_listing_tests {
         let drawing_exts = OPEN_EXTS.iter().filter(|e| matches!(**e, "dwg" | "dws" | "dwt")).count();
         assert_eq!(listed_in(OPEN_EXTS, false).len(), OPEN_EXTS.len() - drawing_exts, "every other extension stays");
         // This build lists DWG exactly when it decodes it.
-        let dwg = vectorcraft_cad::dwg::DECODES;
+        let dwg = super::dwg_decodes();
         assert_eq!(open_exts().contains(&"dwg"), dwg);
         assert_eq!(place_exts().contains(&"dwg"), dwg);
         assert_eq!(readable_format("dwg").is_some(), dwg);

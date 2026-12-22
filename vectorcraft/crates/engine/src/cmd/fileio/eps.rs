@@ -165,7 +165,7 @@ fn parse(p: &Value) -> Result<Settings> {
     flatten.preserve_overprints &= overprint == Overprint::Preserve;
     // The writer draws colorized images in their ink.
     flatten.keeps_colorize = true;
-    let level = q.level.as_ref().map(super::dxf::text);
+    let level = q.level.as_ref().map(super::text);
     let eps = EpsOptions {
         level: choice("level", level, Level::from_id, d.level, "2 or 3")?,
         preview: choice("previewFormat", q.preview_format.clone(), Preview::from_id, d.preview, "none, tiffBw or tiffColor")?,

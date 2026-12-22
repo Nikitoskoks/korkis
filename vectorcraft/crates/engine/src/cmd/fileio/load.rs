@@ -124,7 +124,7 @@ pub(super) fn detect_prefix(name: &str, bytes: &[u8]) -> Option<&'static Format>
 
 fn detect_with(name: &str, bytes: &[u8], drawing: fn(&[u8]) -> bool) -> Option<&'static Format> {
     let by_name = super::formats::recognized_format(&super::extension(name));
-    if vectorcraft_affinity::is_affinity(bytes) {
+    if super::is_affinity(bytes) {
         return format("affinity");
     }
     if super::pcraftread::is_pcraft(bytes) {
@@ -154,17 +154,17 @@ fn detect_with(name: &str, bytes: &[u8], drawing: fn(&[u8]) -> bool) -> Option<&
         // .ai and .ait files are PDF inside; the extension keeps the template meaning.
         return by_name.filter(|f| matches!(f.id, "ai" | "ait")).or_else(|| format("pdf"));
     }
-    if vectorcraft_cad::is_dxf(bytes) {
+    if super::is_dxf(bytes) {
         return format("dxf");
     }
-    if vectorcraft_cad::is_dwg(bytes) {
+    if super::is_dwg(bytes) {
         // A template keeps its meaning from the extension.
         return by_name.filter(|f| f.id == "dwt").or_else(|| format("dwg"));
     }
-    if let Some(kind) = vectorcraft_metafile::sniff(bytes) {
-        return format(kind.id());
+    if let Some(id) = super::metafile_sniff_id(bytes) {
+        return format(id);
     }
-    if vectorcraft_metafile::is_cgm(bytes) {
+    if super::is_cgm(bytes) {
         return format("cgm");
     }
     if psdread::is_psd(bytes) {
@@ -187,7 +187,7 @@ fn detect_with(name: &str, bytes: &[u8], drawing: fn(&[u8]) -> bool) -> Option<&
     }
     // PICT application data can contain any signature. A FreeHand Data record
     // can itself hold a picture, so check the surrounding container first.
-    if vectorcraft_metafile::is_pict(bytes) && !drawing(bytes) {
+    if super::is_pict(bytes) && !drawing(bytes) {
         return format("pict");
     }
     if clipboard::looks_like_svg(&String::from_utf8_lossy(&bytes[..bytes.len().min(4096)])) {
@@ -204,7 +204,7 @@ fn detect_with(name: &str, bytes: &[u8], drawing: fn(&[u8]) -> bool) -> Option<&
         || super::TEXT_EXTS.contains(&ext.as_str())
         || super::unsupported(&ext).is_some()
         || super::opens_as_other(&ext);
-    if !other && vectorcraft_cad::hpgl::is_hpgl(bytes) {
+    if !other && super::hpgl::is_hpgl(bytes) {
         return format("hpgl");
     }
     by_name
@@ -805,6 +805,7 @@ pub fn load_with(name: &str, bytes: &[u8], opts: &LoadOptions) -> Result<Loaded>
     // The File Info a PDF, `.ai` or `.ait` gives.
     let mut file_info = None;
     let mut converted = false;
+    #[cfg_attr(not(feature = "affinity"), allow(unused_mut))]
     let mut preview_only = false;
     let mut editing_data = false;
     let mut editor_copy = false;
@@ -1083,14 +1084,17 @@ pub fn load_with(name: &str, bytes: &[u8], opts: &LoadOptions) -> Result<Loaded>
             (doc, warnings, false)
         }
         "hpgl" => {
-            let i = vectorcraft_cad::hpgl::import(bytes).map_err(err)?;
-            (i.document, i.warnings, false)
+            let (doc, warnings) = super::hpgl::import(bytes)?;
+            (doc, warnings, false)
         }
+        #[cfg(feature = "affinity")]
         "affinity" => {
             let i = super::affinity::import(&title, bytes)?;
             preview_only = i.preview_only;
             (i.doc, i.warnings, false)
         }
+        #[cfg(not(feature = "affinity"))]
+        "affinity" => return Err(err("Affinity import isn't available in this build")),
         "cdr" | "cdt" => {
             let (doc, warnings) = super::cdr::import(bytes)?;
             (doc, warnings, false)
@@ -1129,7 +1133,7 @@ pub fn load_with(name: &str, bytes: &[u8], opts: &LoadOptions) -> Result<Loaded>
                 Ok(drawing) => drawing,
                 Err(error) => {
                     if bytes.len() <= super::freehand_input_limit()
-                        && vectorcraft_metafile::is_pict(bytes)
+                        && super::is_pict(bytes)
                         && let Some(pict) = super::format("pict")
                         && let Ok(picture) = super::metafile::import_pict(bytes)
                     {

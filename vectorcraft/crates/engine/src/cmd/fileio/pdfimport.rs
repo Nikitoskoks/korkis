@@ -15,6 +15,19 @@ use super::super::{Result, Session, bad, check_numbers, number_or, parse_range, 
 use super::{err, source};
 use crate::EngineError;
 
+/// The DXF/DWG import options, or without the `cad` feature a stand-in with the same shape that
+/// [`LoadOptions`]'s few generic (non-DXF) readers touch, so this struct needs no `#[cfg]` of its
+/// own on the `dxf` field.
+#[cfg(feature = "cad")]
+pub(crate) type DxfImportOptions = vectorcraft_cad::ImportOptions;
+#[cfg(not(feature = "cad"))]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub(crate) struct DxfImportOptions {
+    pub fit: bool,
+    pub fit_to: (f64, f64),
+    pub center: bool,
+}
+
 /// The `document.open` options besides the file. The PDF ones (pages, box, password, text,
 /// layers) and the DXF and SVG options are ignored by other formats.
 #[derive(Clone, Debug, PartialEq)]
@@ -51,7 +64,7 @@ pub struct LoadOptions {
     /// A PSD or PSB file's slices become user slices (`importSlices`; else they are left out).
     pub import_slices: bool,
     /// How a DXF drawing comes in (the `dxf` param, see [`super::dxfimport`]).
-    pub dxf: vectorcraft_cad::ImportOptions,
+    pub(crate) dxf: DxfImportOptions,
     /// Sizing of SVG art read through the standard SVG parser.
     pub svg_sizing: vectorcraft_svg::ImportSizing,
     /// An Illustrator EPS or `.ai` that carries the editing copy of its art opens from it (its

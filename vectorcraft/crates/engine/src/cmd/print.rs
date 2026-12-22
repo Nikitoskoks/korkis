@@ -670,7 +670,7 @@ pub fn to_postscript(cmd: &str, format: Option<&Value>, path: Option<&str>) -> R
         None | Some(Value::Null) => Ok(path.is_some_and(|path| extension(path) == "ps")),
         Some(Value::String(f)) if f == "postscript" => Ok(true),
         Some(Value::String(f)) if f == "pdf" => Ok(false),
-        Some(f) => Err(bad(cmd, format!("format `{}`: pdf or postscript", super::fileio::dxf::text(f)))),
+        Some(f) => Err(bad(cmd, format!("format `{}`: pdf or postscript", super::fileio::text(f)))),
     }
 }
 
@@ -749,7 +749,7 @@ fn print_job(s: &mut Session, p: &Value, preview: Option<&PreviewArtwork>) -> Re
         None => None,
         Some(Value::String(f)) if f == "ascii" => Some(DataFormat::Ascii),
         Some(Value::String(f)) if f == "binary" => Some(DataFormat::Binary),
-        Some(v) => return Err(bad(PRINT, format!("dataFormat `{}`: ascii or binary", super::fileio::dxf::text(v)))),
+        Some(v) => return Err(bad(PRINT, format!("dataFormat `{}`: ascii or binary", super::fileio::text(v)))),
     };
     let state = s.doc()?;
     let doc = &state.doc;
@@ -769,7 +769,7 @@ fn print_job(s: &mut Session, p: &Value, preview: Option<&PreviewArtwork>) -> Re
     let bitmap = set.advanced.print_as_bitmap && set.output.mode == vectorcraft_pdf::OutputMode::Composite;
     let level = match p.get("level").filter(|v| postscript && !v.is_null()) {
         Some(v) => {
-            let t = super::fileio::dxf::text(v);
+            let t = super::fileio::text(v);
             let level = Level::from_id(&t).ok_or_else(|| bad(PRINT, format!("level `{t}`: 2 or 3")))?;
             if level == Level::Three
                 && let Some(ppd_level) = ppd.as_ref().and_then(|info| info["languageLevel"].as_u64()).filter(|level| *level < 3)

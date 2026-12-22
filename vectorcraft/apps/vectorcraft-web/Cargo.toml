@@ -14,8 +14,10 @@ name = "vectorcraft-web"
 path = "src/main.rs"
 
 [dependencies]
-vectorcraft-engine = { workspace = true, features = ["bundled-fonts", "heif", "material-archives"] }
-vectorcraft-ui-egui = { workspace = true }
+# Affinity, metafile and CAD (DXF/DWG/HP-GL) format support are left out: they're large, rarely
+# used in the browser, and inflate the WASM binary past what wasm-bindgen can process in CI.
+vectorcraft-engine = { workspace = true, default-features = false, features = ["bundled-fonts", "heif", "material-archives"] }
+vectorcraft-ui-egui = { workspace = true, default-features = false, features = ["bundled-fonts", "interface-fonts"] }
 vectorcraft-format = { workspace = true }
 vectorcraft-text = { workspace = true }
 craft = { workspace = true, features = ["ui", "keymap", "automation", "platform"] }

@@ -9,7 +9,12 @@ description = "VectorCraft egui frontend (menus, panels, tools and canvas); swap
 workspace = true
 
 [features]
-default = ["bundled-fonts", "interface-fonts"]
+default = ["bundled-fonts", "interface-fonts", "cad", "metafile"]
+# DXF, DWG and HP-GL dialogs (Export As, DXF Import Options) and the engine's own `cad` feature.
+cad = ["vectorcraft-engine/cad", "dep:vectorcraft-cad"]
+# The engine's `metafile` feature (EMF/WMF/PICT/CGM): no vectorcraft-ui-egui code names the crate
+# directly, so this just forwards to the engine.
+metafile = ["vectorcraft-engine/metafile"]
 # The fonts vectorcraft-text bundles for documents, through the engine's `bundled-fonts`. Off, for
 # an embedder that supplies every document font at run time (`vectorcraft_text::FontDb::add_font`);
 # the interface's own faces are `interface-fonts`.
@@ -57,13 +62,13 @@ vectorcraft-text = { workspace = true }
 vectorcraft-tools = { workspace = true }
 # `craft-objects`: the system clipboard reads and writes the other Craft apps' copies (sysclip.rs).
 # `material-archives`: the Materials panel reads and writes texture-set ZIPs, including in the browser.
-vectorcraft-engine = { workspace = true, features = ["craft-objects", "material-archives"] }
+vectorcraft-engine = { workspace = true, default-features = false, features = ["craft-objects", "material-archives"] }
 vectorcraft-svg = { workspace = true }
 vectorcraft-effects = { workspace = true }
 vectorcraft-three-d = { workspace = true }
 vectorcraft-plugins = { workspace = true }
 vectorcraft-pdf = { workspace = true }
-vectorcraft-cad = { workspace = true }
+vectorcraft-cad = { workspace = true, optional = true }
 vectorcraft-eps = { workspace = true }
 vectorcraft-format = { workspace = true }
 # The Cut dialog's Send (src/dialogs/cut.rs): the send and its progress; the desktop adds the ports below.

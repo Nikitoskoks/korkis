@@ -29,6 +29,7 @@
 //! agents query `document.formats`.
 
 mod action_batch;
+#[cfg(feature = "affinity")]
 mod affinity;
 mod batch;
 mod cdr;
@@ -154,6 +155,134 @@ pub(crate) use svg::{lost_artboards_warning as svg_lost_artboards_warning, prese
 pub(crate) fn saves_legacy_ai(format: &str, p: &serde_json::Value) -> bool {
     format == "ai" && formats::format(format).is_none_or(|f| legacy_ai::wanted("file.saveAs", f, p).unwrap_or(true))
 }
+
+/// A string or number param as text (`2018` and `"2018"` alike).
+pub(crate) fn text(v: &Value) -> String {
+    match v {
+        Value::String(s) => s.clone(),
+        other => other.to_string(),
+    }
+}
+
+/// Is `bytes` an Affinity Designer/Photo/Publisher document? Without the `affinity` feature,
+/// never (nothing reads one, so detecting it would only misdirect an open).
+pub(crate) fn is_affinity(bytes: &[u8]) -> bool {
+    #[cfg(feature = "affinity")]
+    {
+        vectorcraft_affinity::is_affinity(bytes)
+    }
+    #[cfg(not(feature = "affinity"))]
+    {
+        let _ = bytes;
+        false
+    }
+}
+
+/// Is `bytes` a DXF drawing? Without the `cad` feature, never.
+pub(crate) fn is_dxf(bytes: &[u8]) -> bool {
+    #[cfg(feature = "cad")]
+    {
+        vectorcraft_cad::is_dxf(bytes)
+    }
+    #[cfg(not(feature = "cad"))]
+    {
+        let _ = bytes;
+        false
+    }
+}
+
+/// Is `bytes` a DWG drawing? Without the `cad` feature, never.
+pub(crate) fn is_dwg(bytes: &[u8]) -> bool {
+    #[cfg(feature = "cad")]
+    {
+        vectorcraft_cad::is_dwg(bytes)
+    }
+    #[cfg(not(feature = "cad"))]
+    {
+        let _ = bytes;
+        false
+    }
+}
+
+/// Is `bytes` a named HP-GL plot (one with a comment or a known pen-numbering convention; HP-GL
+/// has no signature otherwise)? Without the `cad` feature, never.
+pub(crate) fn is_named_hpgl(bytes: &[u8]) -> bool {
+    #[cfg(feature = "cad")]
+    {
+        vectorcraft_cad::hpgl::is_named_hpgl(bytes)
+    }
+    #[cfg(not(feature = "cad"))]
+    {
+        let _ = bytes;
+        false
+    }
+}
+
+/// The format id a metafile's signature names (`emf`, `wmf`): [`vectorcraft_metafile::sniff`].
+/// Without the `metafile` feature, never (there is no such format to open it as).
+pub(crate) fn metafile_sniff_id(bytes: &[u8]) -> Option<&'static str> {
+    #[cfg(feature = "metafile")]
+    {
+        vectorcraft_metafile::sniff(bytes).map(|k| k.id())
+    }
+    #[cfg(not(feature = "metafile"))]
+    {
+        let _ = bytes;
+        None
+    }
+}
+
+/// Is `bytes` a Computer Graphics Metafile? Without the `metafile` feature, never.
+pub(crate) fn is_cgm(bytes: &[u8]) -> bool {
+    #[cfg(feature = "metafile")]
+    {
+        vectorcraft_metafile::is_cgm(bytes)
+    }
+    #[cfg(not(feature = "metafile"))]
+    {
+        let _ = bytes;
+        false
+    }
+}
+
+/// The lowest DXF/DWG export scale ([`vectorcraft_cad::SCALE_RANGE`]'s start). Without the `cad`
+/// feature, DXF's own default (the scale param isn't DXF-specific; other formats clamp to it too).
+pub(crate) fn dxf_scale_range_start() -> f64 {
+    #[cfg(feature = "cad")]
+    {
+        *vectorcraft_cad::SCALE_RANGE.start()
+    }
+    #[cfg(not(feature = "cad"))]
+    {
+        1e-6
+    }
+}
+
+/// Does this build decode DWG files ([`vectorcraft_cad::dwg::DECODES`])? Without the `cad`
+/// feature, never (nor does it decode DXF).
+pub(crate) fn dwg_decodes() -> bool {
+    #[cfg(feature = "cad")]
+    {
+        vectorcraft_cad::dwg::DECODES
+    }
+    #[cfg(not(feature = "cad"))]
+    {
+        false
+    }
+}
+
+/// Is `bytes` a QuickDraw picture? Without the `metafile` feature, never.
+pub(crate) fn is_pict(bytes: &[u8]) -> bool {
+    #[cfg(feature = "metafile")]
+    {
+        vectorcraft_metafile::is_pict(bytes)
+    }
+    #[cfg(not(feature = "metafile"))]
+    {
+        let _ = bytes;
+        false
+    }
+}
 pub use svg::options_map as svg_options;
 /// Atomic file writes (a temporary file renamed over the target: a failed write never damages the
 /// file it replaces), for the apps' own writers too.
@@ -226,13 +355,13 @@ pub(crate) use formats::{is_own_title, reads};
 
 #[cfg(test)]
 mod tests;
-#[cfg(test)]
+#[cfg(all(test, feature = "affinity"))]
 mod tests_affinity;
 #[cfg(test)]
 mod tests_artboard_fill;
 #[cfg(test)]
 mod tests_cdr;
-#[cfg(test)]
+#[cfg(all(test, feature = "metafile"))]
 mod tests_cmx;
 #[cfg(test)]
 mod tests_freehand;
@@ -272,7 +401,7 @@ mod tests_selexport;
 #[cfg(test)]
 mod tests_text;
 
-#[cfg(test)]
+#[cfg(all(test, feature = "cad"))]
 mod tests_dxf;
 
 #[cfg(test)]
@@ -285,19 +414,19 @@ mod tests_svgimport;
 #[cfg(test)]
 mod tests_eps;
 
-#[cfg(test)]
+#[cfg(all(test, feature = "metafile"))]
 mod tests_cgm;
-#[cfg(test)]
+#[cfg(all(test, feature = "cad"))]
 mod tests_dwgimport;
-#[cfg(test)]
+#[cfg(all(test, feature = "cad"))]
 mod tests_dxfimport;
-#[cfg(test)]
+#[cfg(all(test, feature = "cad"))]
 mod tests_dxfxref;
-#[cfg(test)]
+#[cfg(all(test, feature = "cad"))]
 mod tests_hpgl;
-#[cfg(test)]
+#[cfg(all(test, feature = "metafile"))]
 mod tests_metafile;
-#[cfg(test)]
+#[cfg(all(test, feature = "metafile"))]
 mod tests_pict;
 
 #[cfg(test)]

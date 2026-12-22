@@ -59,7 +59,7 @@ use serde_json::{Map, Value, json};
 use vectorcraft_doc::Selection;
 use vectorcraft_engine::cmd::fileio;
 
-use super::dxf_options::{check_param, choice_param};
+use super::form::{check_param, choice_param};
 use super::form;
 use super::host::open_held;
 use crate::panels::actions::WriteSnapshot;

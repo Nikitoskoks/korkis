@@ -129,9 +129,9 @@ pub fn file_flavour(name: &str, head: &[u8], mimes: &[&str]) -> Option<&'static 
         "emf" | "wmf" => (&[EMF], EMF),
         // A file with a drawing's or a plot file's name may hold something else (`.plt` is also a
         // chart program's script): it pastes only when its bytes are a drawing or a plot.
-        "dxf" if vectorcraft_cad::is_dxf(head) => (&VECTOR_ART, DXF),
-        "dwg" if vectorcraft_cad::is_dwg(head) => (&VECTOR_ART, DWG),
-        "hpgl" if vectorcraft_cad::hpgl::is_named_hpgl(head) => (&VECTOR_ART, HPGL),
+        "dxf" if fileio::is_dxf(head) => (&VECTOR_ART, DXF),
+        "dwg" if fileio::is_dwg(head) => (&VECTOR_ART, DWG),
+        "hpgl" if fileio::is_named_hpgl(head) => (&VECTOR_ART, HPGL),
         _ if f.raster => (&[BITMAP], f.mime),
         _ => return None,
     };
@@ -632,7 +632,7 @@ fn import_text(s: &mut Session, p: &Value) -> Result<Value> {
 fn import_emf(s: &mut Session, p: &Value) -> Result<Value> {
     const C: &str = "clipboard.importEmf";
     let bytes = data_param(p, C)?;
-    if vectorcraft_metafile::sniff(&bytes).is_none() {
+    if fileio::metafile_sniff_id(&bytes).is_none() {
         return Err(bad(C, "the data isn't an EMF or WMF picture"));
     }
     import_picture(s, p, C, "Clipboard.emf", &bytes)
@@ -651,9 +651,9 @@ fn import_eps(s: &mut Session, p: &Value) -> Result<Value> {
 fn import_cad(s: &mut Session, p: &Value) -> Result<Value> {
     const C: &str = "clipboard.importCad";
     let (is_it, name, not_it): (fn(&[u8]) -> bool, _, _) = match p.get("format").and_then(Value::as_str) {
-        Some("dxf") => (vectorcraft_cad::is_dxf, "Clipboard.dxf", "the data isn't a DXF drawing"),
-        Some("dwg") => (vectorcraft_cad::is_dwg, "Clipboard.dwg", "the data isn't a DWG drawing"),
-        Some("hpgl") => (vectorcraft_cad::hpgl::is_named_hpgl, "Clipboard.plt", "the data isn't an HP-GL plot file"),
+        Some("dxf") => (fileio::is_dxf, "Clipboard.dxf", "the data isn't a DXF drawing"),
+        Some("dwg") => (fileio::is_dwg, "Clipboard.dwg", "the data isn't a DWG drawing"),
+        Some("hpgl") => (fileio::is_named_hpgl, "Clipboard.plt", "the data isn't an HP-GL plot file"),
         _ => return Err(bad(C, "format must be dxf, dwg or hpgl")),
     };
     let bytes = data_param(p, C)?;
