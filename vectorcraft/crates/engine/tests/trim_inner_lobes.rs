@@ -6,17 +6,25 @@
 // Integration tests: unwrapping and panicking on failure is fine here, unlike in shipped code (AGENTS.md › Robustness).
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use craft_geom::{Affine, FillRule, PathData, Point, Rect, Shape};
+use craft_geom::{Affine, FillRule, Point, Shape};
+#[cfg(feature = "metafile")]
+use craft_geom::Rect;
 use serde_json::{Value, json};
 use vectorcraft_doc::hit::{HitKind, HitOptions, PathTouchOptions, hit_test, touched_by_path};
 use vectorcraft_doc::{NodeId, NodeKind};
-use vectorcraft_engine::{Prefs, Session};
-use vectorcraft_render::effects::stroke::{set_trim_inner_lobes, trims_inner_lobes, trims_inner_lobes_globally, with_trim_inner_lobes};
+use vectorcraft_engine::Session;
+#[cfg(feature = "metafile")]
+use vectorcraft_engine::Prefs;
+use vectorcraft_render::effects::stroke::{set_trim_inner_lobes, with_trim_inner_lobes};
+#[cfg(feature = "metafile")]
+use vectorcraft_render::effects::stroke::{trims_inner_lobes, trims_inner_lobes_globally};
 use vectorcraft_render::{RenderOptions, Renderer};
 
 /// Turns the setting off again when the test ends, also when it fails.
+#[cfg(feature = "metafile")]
 struct Off;
 
+#[cfg(feature = "metafile")]
 impl Drop for Off {
     fn drop(&mut self) {
         set_trim_inner_lobes(false);
@@ -58,12 +66,14 @@ fn arc(s: &mut Session) {
 }
 
 /// The filled path a command makes from the selected arc.
+#[cfg(feature = "metafile")]
 fn outlined_path(s: &mut Session, cmd: &str, params: &Value) -> PathData {
     let r = s.execute(cmd, params).unwrap();
     let id = NodeId(r["ids"][0].as_u64().unwrap());
     PathData::from_bezpath(&s.doc().unwrap().doc.node(id).unwrap().stroke_path().unwrap())
 }
 
+#[cfg(feature = "metafile")]
 fn svg_text(s: &mut Session) -> String {
     let svg = s.execute("document.serialize", &json!({"format": "svg", "svg": {"units": "pt"}})).unwrap();
     svg["text"].as_str().unwrap().to_string()
@@ -92,6 +102,7 @@ fn emf_pens(b: &[u8]) -> usize {
 }
 
 /// The red channel of the canvas pixel at document point `p`, drawn by `r` at 1:1.
+#[cfg(feature = "metafile")]
 fn red(r: &mut Renderer, s: &Session, p: Point) -> u8 {
     let opts = RenderOptions { background: Some([255, 255, 255, 255]), ..Default::default() };
     let img = r.render(&s.doc().unwrap().doc, 400, 300, Affine::IDENTITY, &opts);
@@ -99,6 +110,7 @@ fn red(r: &mut Renderer, s: &Session, p: Point) -> u8 {
 }
 
 /// Whether the region an EPS file's `strokepath` makes of the same arc fills the lobe.
+#[cfg(feature = "metafile")]
 fn strokepath_fills_lobe() -> bool {
     // PostScript's y goes up from the bottom of the 300 pt high page.
     let body = "150 setlinewidth newpath 230 150 moveto 200 150 30 0 270 arc strokepath fill";

@@ -102,7 +102,7 @@ pub fn open_with(app: &mut VectorcraftApp, params: &Value, selection: bool) {
 }
 
 /// HP-GL Options closed for the save panel its OK asked for: the document and the values it showed.
-pub(super) struct Asked {
+pub(crate) struct Asked {
     doc: u64,
     selection: bool,
     fields: DialogFields,
@@ -110,7 +110,7 @@ pub(super) struct Asked {
 
 /// The save panel `asked` waited on closed without a file: the dialog shows again with its values, unless another
 /// document has become the active one.
-pub(super) fn reopen(app: &mut VectorcraftApp, asked: Asked) {
+pub(crate) fn reopen(app: &mut VectorcraftApp, asked: Asked) {
     if app.session.active().map(|st| st.uid) == Some(asked.doc) {
         show(app, asked.doc, asked.selection, asked.fields);
     }
@@ -265,7 +265,7 @@ fn pens_ui(ui: &mut egui::Ui, fields: &DialogFields) -> PensAsked {
 
 /// Starts Pen Table for dialog `id`: the table the export would give the art, or the reason it cannot. It runs from
 /// the host's pump, which holds no lock on the dialog while the document is read.
-pub(super) fn pen_ask(app: &mut VectorcraftApp, id: DialogId, selection: bool) {
+pub(crate) fn pen_ask(app: &mut VectorcraftApp, id: DialogId, selection: bool) {
     let Some(dialogs) = app.dialogs() else { return };
     let Some(mut copy) = dialogs.with(|h| h.get_by_id::<HostedParamDialog>(id).map(|d| d.fields().clone())) else { return };
     let shown = copy.clone();
@@ -366,7 +366,7 @@ fn rgb(hex: &str) -> Option<[u8; 3]> {
 
 /// Check the options, remember them, and write the file(s). When another document has become the
 /// active one since the dialog opened, it closes as Cancel does and writes nothing.
-pub(super) fn confirm(app: &mut VectorcraftApp, open: &Open, fields: &DialogFields) -> Result<After, String> {
+pub(crate) fn confirm(app: &mut VectorcraftApp, open: &Open, fields: &DialogFields) -> Result<After, String> {
     let Export::Hpgl { doc } = &open.kind else { return Err("this is not an HP-GL export".into()) };
     if Some(*doc) != app.session.active().map(|st| st.uid) {
         return Ok(None);

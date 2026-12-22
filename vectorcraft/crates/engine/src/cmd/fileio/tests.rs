@@ -623,6 +623,7 @@ fn listed_formats(command: &str) -> Vec<String> {
 
 /// The params texts of the commands that take any writable format list exactly the formats each
 /// command writes (.ai among them).
+#[cfg(feature = "cad")]
 #[test]
 fn export_params_list_every_format_the_command_writes() {
     // DWG export converts in a worker process, or in this one once allowed. Allowing it here gives

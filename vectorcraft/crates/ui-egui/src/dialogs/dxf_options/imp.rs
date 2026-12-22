@@ -236,7 +236,7 @@ pub fn open_with(app: &mut VectorcraftApp, params: &Value, selection: bool) {
 }
 
 /// Check the options, remember them, and write the file(s).
-pub(super) fn confirm(app: &mut VectorcraftApp, open: &Open, fields: &DialogFields) -> Result<After, String> {
+pub(crate) fn confirm(app: &mut VectorcraftApp, open: &Open, fields: &DialogFields) -> Result<After, String> {
     // A preset or field set since the dialog last drew (the control channel sets fields without
     // drawing) counts as drawn.
     let mut fields = fields.clone();

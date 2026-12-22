@@ -3992,6 +3992,7 @@ fn dxf_text(pairs: &[(i32, String)]) -> String {
 }
 
 /// One entity: a type and a run of groups with hostile numbers and names.
+#[cfg(feature = "cad")]
 fn arb_dxf_entity() -> impl Strategy<Value = Vec<(i32, String)>> {
     let kind = prop::sample::select(vec![
         "LINE",
@@ -4030,6 +4031,7 @@ fn arb_dxf_entity() -> impl Strategy<Value = Vec<(i32, String)>> {
 }
 
 /// A drawing whose block "B" holds `block` (it may insert itself) and whose entities are `body`.
+#[cfg(feature = "cad")]
 fn hostile_dxf(block: &[Vec<(i32, String)>], body: &[Vec<(i32, String)>]) -> Vec<u8> {
     let head: Vec<(i32, String)> =
         [(0, "SECTION"), (2, "BLOCKS"), (0, "BLOCK"), (2, "B"), (10, "0"), (20, "0")].iter().map(|(c, v)| (*c, v.to_string())).collect();
@@ -4041,6 +4043,7 @@ fn hostile_dxf(block: &[Vec<(i32, String)>], body: &[Vec<(i32, String)>]) -> Vec
 
 /// A region's solid-modeler text data: one face whose loop is two lines and a quarter circle,
 /// (0, 0) to (100, 0), round to (0, 100) and back.
+#[cfg(feature = "cad")]
 const REGION_SAT: &str = "700 0 1 0
 4 Fuzz 3 ASM 4 none
 1 9.9999999999999995e-07 1e-10
@@ -4066,6 +4069,7 @@ End-of-ACIS-data
 ";
 
 /// [`REGION_SAT`]'s records as binary data: tagged values, type names in parts.
+#[cfg(feature = "cad")]
 fn region_sab() -> Vec<u8> {
     let mut b = b"ACIS BinaryFile".to_vec();
     for v in [700u32, 0, 1, 0] {
@@ -4108,6 +4112,7 @@ fn region_sab() -> Vec<u8> {
 
 /// A drawing with one REGION: `text` as its data in groups 1 (DXF 2000), or `binary` in the
 /// ACDSDATA section (DXF 2013).
+#[cfg(feature = "cad")]
 fn region_dxf(text: &str, binary: Option<&[u8]>) -> Vec<u8> {
     let version = if binary.is_some() { "AC1027" } else { "AC1015" };
     let mut p: Vec<(i32, String)> =
@@ -4129,6 +4134,7 @@ fn region_dxf(text: &str, binary: Option<&[u8]>) -> Vec<u8> {
 }
 
 #[test]
+#[cfg(feature = "cad")]
 fn region_seeds_open_as_a_filled_path() {
     let o = vectorcraft_cad::ImportOptions::default();
     for bytes in [region_dxf(REGION_SAT, None), region_dxf("", Some(&region_sab()))] {
@@ -4141,6 +4147,7 @@ fn region_seeds_open_as_a_filled_path() {
 }
 
 /// Import with every option at once, and place it; whatever comes back must render and export.
+#[cfg(feature = "cad")]
 fn survive_dxf(what: &str, bytes: &[u8], fit: bool) -> Result<(), TestCaseError> {
     let o = vectorcraft_cad::ImportOptions { fit, center: !fit, merge_layers: fit, ..Default::default() };
     survive(what, || vectorcraft_cad::import(bytes, &o).ok().map(|r| r.document))?;
@@ -4157,6 +4164,7 @@ fn survive_dxf(what: &str, bytes: &[u8], fit: bool) -> Result<(), TestCaseError>
     })
 }
 
+#[cfg(feature = "cad")]
 proptest! {
     #![proptest_config(config())]
 
