@@ -8,7 +8,7 @@
 
 use craft_geom::{Affine, FillRule, Point, Shape};
 #[cfg(feature = "metafile")]
-use craft_geom::Rect;
+use craft_geom::{PathData, Rect};
 use serde_json::{Value, json};
 use vectorcraft_doc::hit::{HitKind, HitOptions, PathTouchOptions, hit_test, touched_by_path};
 use vectorcraft_doc::{NodeId, NodeKind};

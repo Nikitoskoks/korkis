@@ -139,7 +139,7 @@ pub fn import_drawing_held(
 }
 
 /// [`import_drawing_held`], keeping conversions of at most `budget` bytes of DXF together.
-pub(super) fn import_drawing_held_within(
+pub(crate) fn import_drawing_held_within(
     bytes: &[u8],
     o: &ImportOptions,
     path: Option<&str>,
@@ -173,7 +173,7 @@ pub(super) fn import_drawing_held_within(
 
 /// The referenced DWG conversions a preview import holds.
 #[derive(Default)]
-pub(super) struct HeldConversions {
+pub(crate) struct HeldConversions {
     /// Conversions kept for the dialog's later reads, within the budget.
     pub kept: Vec<vectorcraft_cad::dwg::Held>,
     /// How many bytes of DXF `kept` holds.

@@ -1327,7 +1327,7 @@ mod dwg_listing_tests {
         let drawing_exts = OPEN_EXTS.iter().filter(|e| matches!(**e, "dwg" | "dws" | "dwt")).count();
         assert_eq!(listed_in(OPEN_EXTS, false).len(), OPEN_EXTS.len() - drawing_exts, "every other extension stays");
         // This build lists DWG exactly when it decodes it.
-        let dwg = super::dwg_decodes();
+        let dwg = super::super::dwg_decodes();
         assert_eq!(open_exts().contains(&"dwg"), dwg);
         assert_eq!(place_exts().contains(&"dwg"), dwg);
         assert_eq!(readable_format("dwg").is_some(), dwg);
