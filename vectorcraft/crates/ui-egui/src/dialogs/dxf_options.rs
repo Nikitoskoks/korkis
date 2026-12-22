@@ -18,7 +18,7 @@ mod stub {
 
     pub fn open(_app: &mut VectorcraftApp, _params: &Value) {}
 
-    pub(super) fn confirm(_app: &mut VectorcraftApp, _open: &Open, _fields: &DialogFields) -> Result<After, String> {
+    pub(crate) fn confirm(_app: &mut VectorcraftApp, _open: &Open, _fields: &DialogFields) -> Result<After, String> {
         Err("DXF/DWG export isn't available in this build".to_string())
     }
 }

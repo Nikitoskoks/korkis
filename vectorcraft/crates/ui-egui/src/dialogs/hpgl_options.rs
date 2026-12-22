@@ -21,13 +21,13 @@ mod stub {
 
     /// HP-GL Options closed for the save panel its OK asked for. Without `cad` this is never
     /// actually constructed, but [`super::super::export_host::ExportDialogs`] names the type.
-    pub(super) struct Asked;
+    pub(crate) struct Asked;
 
-    pub(super) fn reopen(_app: &mut VectorcraftApp, _asked: Asked) {}
+    pub(crate) fn reopen(_app: &mut VectorcraftApp, _asked: Asked) {}
 
-    pub(super) fn pen_ask(_app: &mut VectorcraftApp, _id: DialogId, _selection: bool) {}
+    pub(crate) fn pen_ask(_app: &mut VectorcraftApp, _id: DialogId, _selection: bool) {}
 
-    pub(super) fn confirm(_app: &mut VectorcraftApp, _open: &Open, _fields: &DialogFields) -> Result<After, String> {
+    pub(crate) fn confirm(_app: &mut VectorcraftApp, _open: &Open, _fields: &DialogFields) -> Result<After, String> {
         Err("HP-GL export isn't available in this build".to_string())
     }
 }
