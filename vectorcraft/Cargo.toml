@@ -225,6 +225,17 @@ lto = "thin"
 # Give LLVM room to compile in parallel without dropping ThinLTO.
 codegen-units = 16
 
+# The web build (apps/vectorcraft-web, via `trunk build --cargo-profile wasm-release`): optimizes
+# for size and lets LLVM dedupe/inline across the huge number of monomorphized UI-widget functions
+# that otherwise dominate the .wasm binary, so wasm-bindgen's postprocessing step doesn't OOM.
+[profile.wasm-release]
+inherits = "release"
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
 # Nightly builds (packaging/nightly-common.sh, packaging/windows/nightly.ps1 and packaging/linux/package.sh
 # in the nightly channel). Tagged releases keep [profile.release]. Binaries land in target/<triple>/nightly.
 [profile.nightly]
