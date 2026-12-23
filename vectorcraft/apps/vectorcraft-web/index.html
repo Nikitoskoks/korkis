@@ -19,9 +19,9 @@
   <!-- wasm-bindgen strips the target_features custom section, so wasm-opt no longer sees that this
        binary uses simd128 (.cargo/config.toml) and its validator rejects the simd ops still in it
        unless told explicitly. -->
-  <link data-trunk rel="rust" data-bin="vectorcraft-web" data-wasm-opt="z" data-wasm-opt-params="--enable-simd" data-weak-refs />
+  <link data-trunk rel="rust" data-bin="vectorcraft-web" data-wasm-opt="z" data-wasm-opt-params="--enable-simd --enable-bulk-memory --enable-mutable-globals --enable-nontrapping-float-to-int --enable-sign-ext" data-weak-refs />
   <!-- The plug-in worker: checks plug-ins being installed and runs filters off the page (apps/vectorcraft-plugin-worker). -->
-  <link data-trunk rel="rust" href="../vectorcraft-plugin-worker/Cargo.toml" data-bin="vectorcraft-plugin-worker" data-type="worker" data-loader-shim data-wasm-opt="z" data-wasm-opt-params="--enable-simd" />
+  <link data-trunk rel="rust" href="../vectorcraft-plugin-worker/Cargo.toml" data-bin="vectorcraft-plugin-worker" data-type="worker" data-loader-shim data-wasm-opt="z" data-wasm-opt-params="--enable-simd --enable-bulk-memory --enable-mutable-globals --enable-nontrapping-float-to-int --enable-sign-ext" />
   <style>
     /* iPad: no page scroll, bounce, pinch zoom, text selection or callout; the app takes the gestures. */
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #262626;
