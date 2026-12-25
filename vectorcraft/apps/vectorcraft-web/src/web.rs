@@ -57,6 +57,7 @@ struct Pasted {
 
 const CANVAS_ID: &str = "vectorcraft_canvas";
 const LOADING_ID: &str = "vectorcraft_loading";
+const LOADING_TEXT_ID: &str = "vectorcraft_loading_text";
 
 /// How many times the page starts again with new graphics after losing them before it gives up
 /// (a GPU that keeps failing).
@@ -261,7 +262,7 @@ fn detect_language() {
         tags.extend(navigator.language());
     }
     i18n::set_system_locales(tags.as_slice());
-    if let Some(el) = element(LOADING_ID) {
+    if let Some(el) = element(LOADING_TEXT_ID) {
         el.set_text_content(Some(i18n::message(i18n::system_lang(), "Loading VectorCraft…").as_str()));
     }
 }
