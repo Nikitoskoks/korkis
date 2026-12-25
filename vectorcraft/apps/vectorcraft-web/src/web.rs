@@ -205,6 +205,9 @@ async fn run(host: Host, canvas: web_sys::HtmlCanvasElement, moving: Option<Movi
                         VectorcraftApp::new(Session::new(), services).with_control(control_rx)
                     }
                 };
+                // The tablet build is read by a finger or a passive stylus, not a mouse: zoom every control up so
+                // its hit targets are big enough to tap reliably.
+                ctx.set_zoom_factor(1.35);
                 app.adopt_context(ctx);
                 Ok(Box::new(WebShell { app: Some(app), host, canvas: page, loss, dropped: FileDrops::default() }))
             }),

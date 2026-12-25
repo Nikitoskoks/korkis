@@ -4,6 +4,7 @@ use std::borrow::Cow;
 use std::cell::RefCell;
 
 use craft::behavior::IconId;
+#[cfg(not(target_arch = "wasm32"))]
 use craft::menu::MenuBarUi;
 use craft::theme::ControlSize;
 use craft::ui::buttons::{Button, IconButton, ToggleButton};
@@ -62,8 +63,12 @@ enum Trailing {
 }
 
 impl Trailing {
-    /// The controls in the order they are drawn.
+    /// The controls in the order they are drawn. On the tablet web build, only Safe Mode's label
+    /// shows: Discord, the command search and the workspace switcher are desktop-oriented chrome.
+    #[cfg(not(target_arch = "wasm32"))]
     const SHOWN: [Trailing; 4] = [Trailing::Discord, Trailing::Search, Trailing::Safe, Trailing::Switcher];
+    #[cfg(target_arch = "wasm32")]
+    const SHOWN: [Trailing; 1] = [Trailing::Safe];
 
     /// The rank the bar gives it up in, lowest first: Discord, then the search. Each is also in a menu, so a hidden one
     /// goes nowhere. Safe Mode and the switcher always show.
@@ -114,7 +119,14 @@ fn leading(ui: &mut Ui, app: &mut VectorcraftApp) {
     }
     // With the macOS menu bar the menus are at the top of the screen instead. General › Alt Key Selects the Menu Bar
     // decides whether a lone Alt and Alt with a letter reach this bar; F10 and clicks reach it either way.
+    //
+    // The tablet web build drops the mouse-oriented menu bar entirely: its commands stay reachable through the
+    // toolbar and panels, which is all the simplified build exposes.
+    #[cfg(target_arch = "wasm32")]
+    return;
+    #[cfg(not(target_arch = "wasm32"))]
     let alt_keys = app.session.prefs.alt_selects_menu_bar;
+    #[cfg(not(target_arch = "wasm32"))]
     if app.services.native_menu.is_none() && MenuBarUi::new(&app.menus.laid).alt_keys(alt_keys).show(ui).opened {
         // A menu opened: File › Scripts lists the Scripts folder as it is now.
         crate::scripts_menu::refresh(app, ui.ctx());

@@ -227,6 +227,16 @@ pub const BASIC: &[(&str, &[&[&str]])] = &[
     ("Color", &[&["gradient", "mesh"], &["eyedropper", "measure"]]),
 ];
 
+/// The tablet web build's toolbar: just Select, Shapes, Draw and Navigate, the core tools a finger or passive
+/// stylus needs. Modify, Type and the separate Color tools (gradient, eyedropper) stay reachable through the
+/// Color and Stroke panels instead of their own toolbar slots.
+pub const SIMPLE: &[(&str, &[&[&str]])] = &[
+    ("Select", &[&["selection"]]),
+    ("Shapes", &[&["rectangle", "roundedRectangle", "star", "polygon"], &["ellipse"]]),
+    ("Draw", &[&["pencil"], &["eraser"], &["paintbrush"], &["pen"]]),
+    ("Navigate", &[&["zoom"], &["hand"]]),
+];
+
 /// A tool's name with the key that picks it in the window of `ctx`, as its button's tip shows it.
 pub(crate) fn tip(ctx: &egui::Context, t: &ToolInfo) -> String {
     match commands::chord(ctx, &CommandRef::new(format!("tool:{}", t.id))) {
@@ -243,7 +253,11 @@ pub(crate) fn slots(app: &VectorcraftApp) -> Vec<(Option<&'static str>, Vec<&'st
     } else if app.ui.toolbar_advanced {
         TOOL_GROUPS.iter().map(|g| (None, g.iter().map(|t| t.id).collect())).collect()
     } else {
-        BASIC.iter().flat_map(|(cat, ss)| ss.iter().enumerate().map(move |(i, s)| (if i == 0 { Some(*cat) } else { None }, s.to_vec()))).collect()
+        #[cfg(target_arch = "wasm32")]
+        let basic = SIMPLE;
+        #[cfg(not(target_arch = "wasm32"))]
+        let basic = BASIC;
+        basic.iter().flat_map(|(cat, ss)| ss.iter().enumerate().map(move |(i, s)| (if i == 0 { Some(*cat) } else { None }, s.to_vec()))).collect()
     }
 }
 

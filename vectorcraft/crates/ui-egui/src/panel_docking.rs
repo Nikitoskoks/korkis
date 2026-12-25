@@ -43,7 +43,9 @@ use serde_json::{Value, json};
 
 use crate::VectorcraftApp;
 use crate::i18n::LangExt as _;
-use crate::state::{DockTab, ICON_PANEL_GROUPS, UiState};
+#[cfg(not(target_arch = "wasm32"))]
+use crate::state::DockTab;
+use crate::state::{ICON_PANEL_GROUPS, UiState};
 use crate::toolbar::Owner;
 
 /// The panel that holds the document area. It never moves, floats, closes or takes tabs.
@@ -214,9 +216,20 @@ pub(crate) fn builtin_workspace(fronts: &[&str], tools_steps: u16) -> Workspace<
         let active = fresh.iter().position(|p| fronts.contains(&p.as_str())).unwrap_or(0);
         (!fresh.is_empty()).then(|| Group::new(fresh, active))
     };
+    // The tablet web build drops the Properties/Layers/Libraries tab group and every icon row but Color and
+    // Stroke: a simplified sidebar to match the simplified toolbar.
+    #[cfg(target_arch = "wasm32")]
+    let main: Vec<&str> = Vec::new();
+    #[cfg(not(target_arch = "wasm32"))]
     let main: Vec<&str> = DockTab::ALL.iter().map(|tab| tab.info().0).collect();
     let mut columns: Vec<Column<String>> = group(main.as_slice()).into_iter().map(|g| Column::new(vec![g])).collect();
-    let icons: Vec<Group<String>> = ICON_PANEL_GROUPS.iter().filter_map(|row| group(row)).collect();
+    #[cfg(target_arch = "wasm32")]
+    const SIMPLE_ICON_PANEL_GROUPS: &[&[&str]] = &[&["color"], &["stroke"]];
+    #[cfg(target_arch = "wasm32")]
+    let icon_panel_groups = SIMPLE_ICON_PANEL_GROUPS;
+    #[cfg(not(target_arch = "wasm32"))]
+    let icon_panel_groups = ICON_PANEL_GROUPS;
+    let icons: Vec<Group<String>> = icon_panel_groups.iter().filter_map(|row| group(row)).collect();
     if !icons.is_empty() {
         columns.push(Column::new(icons).with_iconic(true));
     }
